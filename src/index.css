@@ -5,26 +5,27 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: #f3f7f3;
+  --background: #eff3f0;
   --foreground: #172825;
-  --card: #ffffff;
+  --card: rgba(255, 255, 255, 0.8);
+  --card-solid: #ffffff;
   --card-foreground: #172825;
   --popover: #ffffff;
   --popover-foreground: #172825;
   --primary: #1b7a6b;
   --primary-foreground: #ffffff;
-  --secondary: #e9f2ed;
+  --secondary: #e6efe9;
   --secondary-foreground: #172825;
-  --muted: #e9f2ed;
+  --muted: #e8f0eb;
   --muted-foreground: #536964;
   --accent: #dff1ec;
   --accent-foreground: #172825;
   --destructive: #d65b50;
   --destructive-foreground: #ffffff;
-  --border: #d8e5df;
+  --border: rgba(23, 40, 37, 0.1);
   --input: #c6d8cf;
   --ring: #1b7a6b;
-  --radius: 0.75rem;
+  --radius: 1rem;
 
   --energy-teal: #1b7a6b;
   --energy-sky: #459bb0;
@@ -55,6 +56,9 @@
   --font-sans:
     "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
     monospace;
+  --font-mono:
+    "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    monospace;
   --font-display:
     "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
@@ -63,7 +67,28 @@
   * {
     @apply border-border outline-ring/50;
   }
+
+  html,
+  body {
+    min-height: 100%;
+  }
+
   body {
     @apply bg-background text-foreground font-mono antialiased;
+    font-variant-numeric: tabular-nums;
+    overflow-x: hidden;
   }
+}
+
+.matte-backdrop::before {
+  content: "";
+  position: absolute;
+  top: -2vh;
+  left: -22vw;
+  width: 85vw;
+  max-width: 1280px;
+  height: 78vh;
+  min-height: 620px;
+  background: radial-gradient(rgba(46, 152, 122, 0.3) 75%);
+  filter: blur(135px);
 }
