@@ -1,0 +1,69 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "leaflet/dist/leaflet.css";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --background: #f3f7f3;
+  --foreground: #172825;
+  --card: #ffffff;
+  --card-foreground: #172825;
+  --popover: #ffffff;
+  --popover-foreground: #172825;
+  --primary: #1b7a6b;
+  --primary-foreground: #ffffff;
+  --secondary: #e9f2ed;
+  --secondary-foreground: #172825;
+  --muted: #e9f2ed;
+  --muted-foreground: #536964;
+  --accent: #dff1ec;
+  --accent-foreground: #172825;
+  --destructive: #d65b50;
+  --destructive-foreground: #ffffff;
+  --border: #d8e5df;
+  --input: #c6d8cf;
+  --ring: #1b7a6b;
+  --radius: 0.75rem;
+
+  --energy-teal: #1b7a6b;
+  --energy-sky: #459bb0;
+  --energy-sun: #df9e2e;
+  --energy-coral: #d65b50;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --font-sans:
+    "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    monospace;
+  --font-display:
+    "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-mono antialiased;
+  }
+}
