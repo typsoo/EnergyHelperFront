@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { ChargerMapCard } from "@/features/chargers";
+import { ChargerMapCard } from "@/features/chargers/charger-map-card";
 import { EnergyMixDays, OptimalWindowCard } from "@/features/energy-mix";
 import {
   BookingFormCard,

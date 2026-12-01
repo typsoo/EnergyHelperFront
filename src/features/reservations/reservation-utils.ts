@@ -46,7 +46,7 @@ export function evaluateBookingSlot(
     : undefined;
 
   const warningMessage = slotInPast
-    ? "Selected start time is in the past (UTC). Choose an upcoming slot."
+    ? "Selected start time is in the past. Choose an upcoming slot."
     : conflict && charger
       ? `${charger.name} is already reserved (${formatUtcSlotRange(conflict.startTime, conflict.endTime)}).`
       : null;

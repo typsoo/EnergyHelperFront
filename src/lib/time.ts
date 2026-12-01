@@ -1,6 +1,5 @@
 import type { DailyEnergyMixDto, ReservationDto } from "./api/types";
 
-const HALF_HOUR_MS = 30 * 60 * 1000;
 const ONE_HOUR_MS = 60 * 60 * 1000;
 
 const utcShortDateFmt = new Intl.DateTimeFormat("en-GB", {
@@ -20,18 +19,11 @@ function pad2(value: number): string {
   return String(value).padStart(2, "0");
 }
 
-/**
- * Formats a Date into canonical UTC ISO-8601 without milliseconds when `.000Z`,
- * e.g. `"2026-11-30T23:30:00Z"`.
- */
 export function toUtcIso(input: Date | string | number): string {
   const date = input instanceof Date ? input : new Date(input);
   return date.toISOString().replace(".000Z", "Z");
 }
 
-/**
- * Builds a UTC ISO timestamp from a `"YYYY-MM-DD"` UTC date and `"HH:mm"` time.
- */
 export function buildUtcSlotIso(utcDate: string, timeHHmm: string): string {
   const [hoursStr = "00", minutesStr = "00"] = timeHHmm.split(":");
   const [yearStr, monthStr, dayStr] = utcDate.split("-");
@@ -47,9 +39,6 @@ export function buildUtcSlotIso(utcDate: string, timeHHmm: string): string {
   return toUtcIso(ms);
 }
 
-/**
- * Extracts `{ date: "YYYY-MM-DD", time: "HH:mm", hours, minutes }` in UTC.
- */
 export function extractUtcDateAndTime(iso: string): {
   date: string;
   time: string;
@@ -71,70 +60,30 @@ export function extractUtcDateAndTime(iso: string): {
   };
 }
 
-/**
- * Returns `startTime + hours` as a canonical UTC ISO string.
- */
 export function addHoursUtc(startIso: string, hours: number): string {
   return toUtcIso(Date.parse(startIso) + hours * ONE_HOUR_MS);
 }
 
-/**
- * Computes full/fractional hours between two ISO timestamps.
- */
 export function getDurationHours(startIso: string, endIso: string): number {
   const diffMs = Date.parse(endIso) - Date.parse(startIso);
   return Math.round((diffMs / ONE_HOUR_MS) * 100) / 100;
 }
 
-/**
- * Returns the nearest strictly-future 30-minute UTC boundary from `now`
- * (adds a 1-minute safety buffer so the slot does not expire immediately).
- */
-export function getNextHalfHourUtc(now: Date = new Date()): string {
-  const bufferedMs = now.getTime() + 60_000;
-  const nextBoundaryMs = Math.ceil(bufferedMs / HALF_HOUR_MS) * HALF_HOUR_MS;
-  return toUtcIso(nextBoundaryMs);
-}
-
-/**
- * Returns the nearest strictly-future full-hour (`:00`) UTC boundary from `now`.
- */
 export function getNextFullHourUtc(now: Date = new Date()): string {
   const bufferedMs = now.getTime() + 60_000;
   const nextHourMs = Math.ceil(bufferedMs / ONE_HOUR_MS) * ONE_HOUR_MS;
   return toUtcIso(nextHourMs);
 }
 
-/**
- * Rounds an ISO timestamp up to the nearest full UTC hour (`:00`), keeping `:00` unchanged.
- */
 export function ceilToFullHourUtc(iso: string): string {
   const ms = Date.parse(iso);
   return toUtcIso(Math.ceil(ms / ONE_HOUR_MS) * ONE_HOUR_MS);
 }
 
-/**
- * Generates all 24 `"HH:00"` full-hour UTC time options (`"00:00"` .. `"23:00"`).
- */
 export function getFullHourTimeOptions(): string[] {
   return Array.from({ length: 24 }, (_, h) => `${pad2(h)}:00`);
 }
 
-/**
- * Generates all 48 `"HH:mm"` 30-minute UTC time options (`"00:00"` .. `"23:30"`).
- */
-export function getHalfHourTimeOptions(): string[] {
-  const slots: string[] = [];
-  for (let h = 0; h < 24; h++) {
-    slots.push(`${pad2(h)}:00`);
-    slots.push(`${pad2(h)}:30`);
-  }
-  return slots;
-}
-
-/**
- * Checks whether `startIso` is strictly in the past relative to `now`.
- */
 export function isStartTimeInPast(
   startIso: string,
   now: Date = new Date(),
@@ -142,10 +91,6 @@ export function isStartTimeInPast(
   return Date.parse(startIso) < now.getTime();
 }
 
-/**
- * Half-open interval `[startA, endA)` vs `[startB, endB)` overlap check.
- * Adjacent intervals (e.g. `10:00–12:00` and `12:00–14:00`) do NOT conflict.
- */
 export function doIntervalsOverlap(
   startA: string,
   endA: string,
@@ -159,9 +104,6 @@ export function doIntervalsOverlap(
   return a0 < b1 && b0 < a1;
 }
 
-/**
- * Finds the first active reservation on `chargerId` that overlaps `[startIso, startIso + durationHours)`.
- */
 export function findConflictingReservation(
   reservations: readonly ReservationDto[],
   chargerId: number,
@@ -177,9 +119,6 @@ export function findConflictingReservation(
   );
 }
 
-/**
- * Finds the index of the cleanest day in the 3-day energy mix array.
- */
 export function findCleanestDayIndex(
   days: readonly DailyEnergyMixDto[],
 ): number {
@@ -193,9 +132,6 @@ export function findCleanestDayIndex(
   return bestIdx;
 }
 
-/**
- * Formats a `"YYYY-MM-DD"` UTC date string, e.g. `"Today · Mon, 30 Nov"`.
- */
 export function formatUtcDayHeading(
   utcDate: string,
   dayIndex?: number,
@@ -209,18 +145,10 @@ export function formatUtcDayHeading(
   return formatted;
 }
 
-/**
- * Formats an ISO timestamp to `"HH:mm"` in UTC.
- */
 export function formatUtcTime(iso: string): string {
   return extractUtcDateAndTime(iso).time;
 }
 
-/**
- * Formats `[startIso, endIso)` in UTC, clearly handling midnight crossovers:
- * - Same UTC date: `"30 Nov, 14:00–17:00 UTC"`
- * - Overnight: `"30 Nov 23:30 → 1 Dec 02:30 UTC"`
- */
 export function formatUtcSlotRange(startIso: string, endIso: string): string {
   const start = new Date(startIso);
   const end = new Date(endIso);
