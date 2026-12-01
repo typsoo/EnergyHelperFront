@@ -37,7 +37,6 @@ export const optimalWindowQueryOptions = (hours: number) =>
   queryOptions({
     queryKey: energyHelperKeys.optimalWindow(hours),
     queryFn: ({ signal }) => energyHelperApi.getOptimalWindow(hours, { signal }),
-    placeholderData: (previousData) => previousData,
     staleTime: 2 * 60_000,
     gcTime: 10 * 60_000,
   })
@@ -54,7 +53,6 @@ export const reservationsQueryOptions = (filters?: ReservationsFilter) =>
   queryOptions({
     queryKey: energyHelperKeys.reservations(filters),
     queryFn: ({ signal }) => energyHelperApi.getReservations(filters, { signal }),
-    placeholderData: (previousData) => previousData,
     staleTime: 30_000,
     gcTime: 5 * 60_000,
   })

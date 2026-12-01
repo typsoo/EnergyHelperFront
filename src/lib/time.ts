@@ -205,7 +205,7 @@ export function formatUtcSlotRange(startIso: string, endIso: string): string {
 
   const startDayLabel = utcDayMonthFmt.format(start);
   if (startParts.date === endParts.date) {
-    return `${startDayLabel}, ${startParts.time}–${endParts.time} UTC`;
+    return `${startDayLabel}, ${startParts.time}-${endParts.time} UTC`;
   }
 
   const endDayLabel = utcDayMonthFmt.format(end);
