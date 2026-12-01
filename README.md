@@ -1,10 +1,9 @@
 # EnergyHelper — Frontend
 
-Frontend part of an app built for the Codibly
-IT Academy recruitment task.
+Frontend part of an app built for the Codibly IT Academy recruitment task.
 
-- **Live Application:** `<DEPLOYED_FRONTEND_URL>`
-- **Backend Repository:** `<BACKEND_REPO_URL>`
+- **Live Application:** https://energyhelperfront.vercel.app
+- **Backend Repository:** https://github.com/typsoo/EnergyHelperBack
 
 ## Tech Stack
 
