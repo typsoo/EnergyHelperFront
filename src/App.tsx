@@ -14,6 +14,9 @@ import {
 } from "@/lib/time";
 
 export function App() {
+  const [selectedChargerId, setSelectedChargerId] = useState<number | null>(
+    null,
+  );
   const [draftStartTime, setDraftStartTime] = useState<string>(() =>
     getNextHalfHourUtc(),
   );
@@ -52,7 +55,12 @@ export function App() {
         />
 
         <div className="grid flex-1 grid-cols-1 gap-3 lg:grid-cols-2">
-          <ChargerMapCard />
+          <ChargerMapCard
+            selectedChargerId={selectedChargerId}
+            onSelectCharger={setSelectedChargerId}
+            startTime={draftStartTime}
+            durationHours={draftDuration}
+          />
 
           <div className="flex flex-col gap-3">
             <ScheduleCalendarCard />
