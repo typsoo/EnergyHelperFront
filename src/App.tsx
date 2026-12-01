@@ -28,12 +28,14 @@ export function App() {
     getNextFullHourUtc(),
   );
   const [draftDuration, setDraftDuration] = useState<number>(3);
+  const [focusedDate, setFocusedDate] = useState<string | undefined>(undefined);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const { date: selectedDate, time: selectedTime } =
     extractUtcDateAndTime(draftStartTime);
 
   function handleChangeSlot(startTime: string, durationHours?: number) {
+    setFocusedDate(undefined);
     setDraftStartTime(ceilToFullHourUtc(startTime));
     if (durationHours !== undefined) {
       setDraftDuration(durationHours);
@@ -42,6 +44,7 @@ export function App() {
 
   function handleApplyOptimalWindow(startTime: string, hours: number) {
     const alignedStart = ceilToFullHourUtc(startTime);
+    setFocusedDate(undefined);
     setDraftStartTime(alignedStart);
     setDraftDuration(hours);
     toast.success(
@@ -50,15 +53,20 @@ export function App() {
   }
 
   function handleSelectDate(utcDate: string) {
+    setFocusedDate(undefined);
     const candidateIso = buildUtcSlotIso(utcDate, selectedTime);
     setDraftStartTime(
       isStartTimeInPast(candidateIso) ? getNextFullHourUtc() : candidateIso,
     );
   }
 
-  function handleFocusReservation(res: ReservationDto) {
+  function handleFocusReservation(
+    res: ReservationDto,
+    nextFreeStartTime: string,
+  ) {
     setSelectedChargerId(res.chargerId);
-    setDraftStartTime(ceilToFullHourUtc(res.startTime));
+    setFocusedDate(extractUtcDateAndTime(res.startTime).date);
+    setDraftStartTime(nextFreeStartTime);
     setDraftDuration(
       Math.min(
         6,
@@ -94,6 +102,7 @@ export function App() {
             <ScheduleCalendarCard
               selectedChargerId={selectedChargerId}
               startTime={draftStartTime}
+              focusedDate={focusedDate}
               durationHours={draftDuration}
               onChangeSlot={handleChangeSlot}
               onOpenDrawer={() => setDrawerOpen(true)}

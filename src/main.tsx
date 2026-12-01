@@ -19,7 +19,7 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <App />
-      <Toaster richColors position="bottom-right" />
+      <Toaster richColors position="bottom-left" />
     </QueryClientProvider>
   </StrictMode>,
 )

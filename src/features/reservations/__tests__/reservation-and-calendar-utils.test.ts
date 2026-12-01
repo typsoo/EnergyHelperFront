@@ -10,7 +10,9 @@ import {
   validateCalendarSelection,
 } from "../calendar/calendar-utils";
 import {
+  buildReservationsIcs,
   evaluateBookingSlot,
+  findNextAvailableStartUtc,
   getTodayUtcDate,
   resolveActiveCharger,
 } from "../reservation-utils";
@@ -101,6 +103,35 @@ describe("reservation-utils", () => {
     expect(overlapEval.isBookable).toBe(false);
     expect(overlapEval.conflict?.id).toBe(100);
     expect(overlapEval.warningMessage).toContain("Soho Fast Hub");
+  });
+
+  it("advances past consecutive reservations to the next free start hour", () => {
+    const stacked: ReservationDto[] = [
+      ...RESERVATIONS,
+      {
+        id: 101,
+        chargerId: 1,
+        chargerCode: "LDN-SOHO-01",
+        chargerName: "Soho Fast Hub",
+        startTime: "2026-12-02T15:00:00Z",
+        endTime: "2026-12-02T17:00:00Z",
+        status: "ACTIVE",
+        createdAt: "2026-12-01T10:00:00Z",
+      },
+    ];
+    expect(
+      findNextAvailableStartUtc(stacked, 1, "2026-12-02T15:00:00Z", 2),
+    ).toBe("2026-12-02T17:00:00Z");
+  });
+
+  it("formats reservations into RFC 5545 .ics calendar payload with CRLF line endings", () => {
+    const ics = buildReservationsIcs(RESERVATIONS, FIXED_NOW);
+    expect(ics).toContain("BEGIN:VCALENDAR\r\n");
+    expect(ics).toContain("UID:reservation-100@energyhelper\r\n");
+    expect(ics).toContain("DTSTART:20261202T120000Z\r\n");
+    expect(ics).toContain("DTEND:20261202T150000Z\r\n");
+    expect(ics).toContain("SUMMARY:EV Charging · Soho Fast Hub\r\n");
+    expect(ics).toContain("END:VCALENDAR\r\n");
   });
 });
 

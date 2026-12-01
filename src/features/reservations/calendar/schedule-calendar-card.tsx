@@ -32,6 +32,7 @@ import { resolveActiveCharger } from "../reservation-utils";
 export interface ScheduleCalendarCardProps {
   selectedChargerId: number | null;
   startTime: string;
+  focusedDate?: string;
   durationHours: number;
   onChangeSlot: (startTime: string, durationHours?: number) => void;
   onOpenDrawer: () => void;
@@ -49,6 +50,7 @@ function ScheduleCalendarSkeleton() {
 function ScheduleCalendarContent({
   selectedChargerId,
   startTime,
+  focusedDate,
   durationHours,
   onChangeSlot,
   onOpenDrawer,
@@ -59,11 +61,11 @@ function ScheduleCalendarContent({
   });
 
   const activeCharger = resolveActiveCharger(chargers, selectedChargerId);
-  const selectedDate = extractUtcDateAndTime(startTime).date;
+  const targetDate = focusedDate ?? extractUtcDateAndTime(startTime).date;
 
   useEffect(() => {
-    calendarRef.current?.getApi().gotoDate(selectedDate);
-  }, [selectedDate]);
+    calendarRef.current?.getApi().gotoDate(targetDate);
+  }, [targetDate]);
 
   const events = buildChargerCalendarEvents(
     reservations,
@@ -127,6 +129,7 @@ function ScheduleCalendarContent({
           variant="secondary"
           size="xs"
           onClick={onOpenDrawer}
+          className="bg-blue-300"
         >
           Reservations ({reservations.length})
         </Button>
@@ -140,7 +143,7 @@ function ScheduleCalendarContent({
           ref={calendarRef}
           plugins={[breezyTheme, timeGridPlugin, interactionPlugin]}
           initialView="timeGridThreeDay"
-          initialDate={selectedDate}
+          initialDate={targetDate}
           views={{
             timeGridThreeDay: {
               type: "timeGrid",

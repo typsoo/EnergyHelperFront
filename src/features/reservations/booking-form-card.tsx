@@ -27,6 +27,7 @@ import {
 import {
   DURATION_OPTIONS,
   evaluateBookingSlot,
+  findNextAvailableStartUtc,
   getTodayUtcDate,
   resolveActiveCharger,
   TIME_OPTIONS,
@@ -85,6 +86,13 @@ function BookingFormContent({
       },
       {
         onSuccess: (created) => {
+          const nextStart = findNextAvailableStartUtc(
+            [...reservations, created],
+            created.chargerId,
+            created.endTime,
+            durationHours,
+          );
+          onChangeSlot(nextStart);
           toast.success(
             `Reserved ${created.chargerName} (${formatUtcSlotRange(created.startTime, created.endTime)})`,
           );

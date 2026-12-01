@@ -49,8 +49,7 @@ function EnergyMixDaysContent({
         const isCleanest = index === cleanestIdx && day.intervalsCount > 0;
         const isSelected = day.date === selectedDate;
         const visibleFuels = FUEL_META.filter(
-          (fuel) =>
-            fuel.key !== "other" || (day.averageFuelPerc.other ?? 0) > 0,
+          (fuel) => (day.averageFuelPerc[fuel.key] ?? 0) > 0,
         ).sort(
           (a, b) =>
             (day.averageFuelPerc[b.key] ?? 0) -
