@@ -2,8 +2,6 @@
 @import "tw-animate-css";
 @import "leaflet/dist/leaflet.css";
 
-@custom-variant dark (&:is(.dark *));
-
 :root {
   --background: #eff3f0;
   --foreground: #172825;
@@ -78,17 +76,4 @@
     font-variant-numeric: tabular-nums;
     overflow-x: hidden;
   }
-}
-
-.matte-backdrop::before {
-  content: "";
-  position: absolute;
-  top: -2vh;
-  left: -22vw;
-  width: 85vw;
-  max-width: 1280px;
-  height: 78vh;
-  min-height: 620px;
-  background: radial-gradient(rgba(46, 152, 122, 0.3) 75%);
-  filter: blur(135px);
 }
