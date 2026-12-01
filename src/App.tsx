@@ -3,13 +3,20 @@ import { toast } from "sonner";
 
 import { ChargerMapCard } from "@/features/chargers";
 import { EnergyMixDays, OptimalWindowCard } from "@/features/energy-mix";
-import { BookingFormCard, ScheduleCalendarCard } from "@/features/reservations";
+import {
+  BookingFormCard,
+  ReservationsDrawer,
+  ScheduleCalendarCard,
+} from "@/features/reservations";
+import type { ReservationDto } from "@/lib/api";
 import {
   addHoursUtc,
   buildUtcSlotIso,
+  ceilToFullHourUtc,
   extractUtcDateAndTime,
   formatUtcSlotRange,
-  getNextHalfHourUtc,
+  getDurationHours,
+  getNextFullHourUtc,
   isStartTimeInPast,
 } from "@/lib/time";
 
@@ -18,26 +25,47 @@ export function App() {
     null,
   );
   const [draftStartTime, setDraftStartTime] = useState<string>(() =>
-    getNextHalfHourUtc(),
+    getNextFullHourUtc(),
   );
   const [draftDuration, setDraftDuration] = useState<number>(3);
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
   const { date: selectedDate, time: selectedTime } =
     extractUtcDateAndTime(draftStartTime);
 
+  function handleChangeSlot(startTime: string, durationHours?: number) {
+    setDraftStartTime(ceilToFullHourUtc(startTime));
+    if (durationHours !== undefined) {
+      setDraftDuration(durationHours);
+    }
+  }
+
   function handleApplyOptimalWindow(startTime: string, hours: number) {
-    setDraftStartTime(startTime);
+    const alignedStart = ceilToFullHourUtc(startTime);
+    setDraftStartTime(alignedStart);
     setDraftDuration(hours);
     toast.success(
-      `Selected optimal slot: ${formatUtcSlotRange(startTime, addHoursUtc(startTime, hours))}`,
+      `Selected slot: ${formatUtcSlotRange(alignedStart, addHoursUtc(alignedStart, hours))}`,
     );
   }
 
   function handleSelectDate(utcDate: string) {
     const candidateIso = buildUtcSlotIso(utcDate, selectedTime);
     setDraftStartTime(
-      isStartTimeInPast(candidateIso) ? getNextHalfHourUtc() : candidateIso,
+      isStartTimeInPast(candidateIso) ? getNextFullHourUtc() : candidateIso,
     );
+  }
+
+  function handleFocusReservation(res: ReservationDto) {
+    setSelectedChargerId(res.chargerId);
+    setDraftStartTime(ceilToFullHourUtc(res.startTime));
+    setDraftDuration(
+      Math.min(
+        6,
+        Math.max(1, Math.round(getDurationHours(res.startTime, res.endTime))),
+      ),
+    );
+    setDrawerOpen(false);
   }
 
   return (
@@ -54,7 +82,7 @@ export function App() {
           onSelectDate={handleSelectDate}
         />
 
-        <div className="grid flex-1 grid-cols-1 gap-3 lg:grid-cols-2">
+        <div className="grid flex-1 grid-cols-1 gap-3 lg:min-h-0 lg:grid-cols-2">
           <ChargerMapCard
             selectedChargerId={selectedChargerId}
             onSelectCharger={setSelectedChargerId}
@@ -62,15 +90,30 @@ export function App() {
             durationHours={draftDuration}
           />
 
-          <div className="flex flex-col gap-3">
-            <ScheduleCalendarCard />
-            <BookingFormCard
+          <div className="flex min-h-0 flex-col gap-3">
+            <ScheduleCalendarCard
+              selectedChargerId={selectedChargerId}
               startTime={draftStartTime}
               durationHours={draftDuration}
+              onChangeSlot={handleChangeSlot}
+              onOpenDrawer={() => setDrawerOpen(true)}
+            />
+            <BookingFormCard
+              selectedChargerId={selectedChargerId}
+              onSelectCharger={setSelectedChargerId}
+              startTime={draftStartTime}
+              durationHours={draftDuration}
+              onChangeSlot={handleChangeSlot}
             />
           </div>
         </div>
       </main>
+
+      <ReservationsDrawer
+        open={drawerOpen}
+        onOpenChange={setDrawerOpen}
+        onFocusReservation={handleFocusReservation}
+      />
     </div>
   );
 }

@@ -29,9 +29,7 @@ function createChargerPinIcon(
   isSelected: boolean,
 ): L.DivIcon {
   const pillClasses = isSelected
-    ? isBusy
-      ? "border-destructive bg-destructive text-destructive-foreground ring-4 ring-destructive/25"
-      : "border-primary bg-primary text-primary-foreground ring-4 ring-primary/25"
+    ? "border-primary bg-primary text-primary-foreground ring-4 ring-primary/25"
     : isBusy
       ? "border-destructive bg-red-50 text-destructive hover:bg-red-100"
       : "border-primary bg-white text-foreground hover:bg-accent";

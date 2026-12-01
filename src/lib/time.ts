@@ -97,6 +97,30 @@ export function getNextHalfHourUtc(now: Date = new Date()): string {
 }
 
 /**
+ * Returns the nearest strictly-future full-hour (`:00`) UTC boundary from `now`.
+ */
+export function getNextFullHourUtc(now: Date = new Date()): string {
+  const bufferedMs = now.getTime() + 60_000;
+  const nextHourMs = Math.ceil(bufferedMs / ONE_HOUR_MS) * ONE_HOUR_MS;
+  return toUtcIso(nextHourMs);
+}
+
+/**
+ * Rounds an ISO timestamp up to the nearest full UTC hour (`:00`), keeping `:00` unchanged.
+ */
+export function ceilToFullHourUtc(iso: string): string {
+  const ms = Date.parse(iso);
+  return toUtcIso(Math.ceil(ms / ONE_HOUR_MS) * ONE_HOUR_MS);
+}
+
+/**
+ * Generates all 24 `"HH:00"` full-hour UTC time options (`"00:00"` .. `"23:00"`).
+ */
+export function getFullHourTimeOptions(): string[] {
+  return Array.from({ length: 24 }, (_, h) => `${pad2(h)}:00`);
+}
+
+/**
  * Generates all 48 `"HH:mm"` 30-minute UTC time options (`"00:00"` .. `"23:30"`).
  */
 export function getHalfHourTimeOptions(): string[] {
